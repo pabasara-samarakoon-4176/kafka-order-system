@@ -118,10 +118,9 @@ Run:
 
 ```
 cd schemas
-curl -X POST http://localhost:8081/subjects/orders-value/versions
-
--H "Content-Type: application/vnd.schemaregistry.v1+json"
---data "{"schema": $(jq -Rs . < order.avsc)}"
+curl -X POST http://localhost:8081/subjects/orders-value/versions \
+-H "Content-Type: application/vnd.schemaregistry.v1+json" \
+--data "{\"schema\": $(jq -Rs . < order.avsc)}"
 ```
 
 
@@ -189,3 +188,29 @@ You now have:
 - Automatic retry logic  
 - DLQ handling failed messages  
 - Producer & consumer fully operational  
+
+### To observe operations within topics
+
+Enter the Kafka container:
+
+```
+docker exec -it kafka bash
+```
+
+Orders:
+
+```
+kafka-console-consumer --bootstrap-server localhost:9092 --topic orders --from-beginning
+```
+
+Retried Orders:
+
+```
+kafka-console-consumer --bootstrap-server localhost:9092 --topic orders-retry --from-beginning
+```
+
+DLQ:
+
+```
+kafka-console-consumer --bootstrap-server localhost:9092 --topic orders-dlq --from-beginning
+```
